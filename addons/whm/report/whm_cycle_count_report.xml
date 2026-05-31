@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ── Cycle Count Sheet PDF Report ──────────────────────────────────── -->
+    <template id="report_whm_cycle_count_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="cc">
+                <div style="font-family:Arial,sans-serif; padding:20px; page-break-after:always;">
+                    <!-- Header -->
+                    <table style="width:100%; border-bottom:2px solid #000; margin-bottom:12px;">
+                        <tr>
+                            <td style="font-size:18pt; font-weight:bold; vertical-align:bottom;">
+                                CYCLE COUNT SHEET
+                            </td>
+                            <td style="text-align:right; font-size:9pt; color:#555; vertical-align:top;">
+                                <div>Printed: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/></div>
+                                <div><t t-esc="cc.company_id.name"/></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Count Header Details -->
+                    <table style="width:100%; margin-bottom:12px; font-size:9pt;">
+                        <tr>
+                            <td style="width:20%; font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Reference</td>
+                            <td style="width:30%; padding:4px; border:1px solid #ccc;"><t t-esc="cc.name"/></td>
+                            <td style="width:20%; font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Status</td>
+                            <td style="width:30%; padding:4px; border:1px solid #ccc;"><t t-esc="dict(cc._fields['state'].selection).get(cc.state, cc.state)"/></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Location</td>
+                            <td style="padding:4px; border:1px solid #ccc;"><t t-esc="cc.location_id.complete_name"/></td>
+                            <td style="font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Scheduled</td>
+                            <td style="padding:4px; border:1px solid #ccc;"><t t-esc="cc.scheduled_date"/></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Responsible</td>
+                            <td style="padding:4px; border:1px solid #ccc;"><t t-esc="cc.responsible_id.name"/></td>
+                            <td style="font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Discrepancies</td>
+                            <td t-attf-style="padding:4px; border:1px solid #ccc; #{cc.discrepancy_count &gt; 0 and 'color:red; font-weight:bold;' or ''}">
+                                <t t-esc="cc.discrepancy_count"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Count Lines Table -->
+                    <table style="width:100%; border-collapse:collapse; font-size:8pt;">
+                        <thead>
+                            <tr style="background:#333; color:#fff;">
+                                <th style="padding:5px; text-align:left; border:1px solid #555;">#</th>
+                                <th style="padding:5px; text-align:left; border:1px solid #555;">Product</th>
+                                <th style="padding:5px; text-align:left; border:1px solid #555;">Lot/Serial</th>
+                                <th style="padding:5px; text-align:left; border:1px solid #555;">LPN</th>
+                                <th style="padding:5px; text-align:right; border:1px solid #555;">System Qty</th>
+                                <th style="padding:5px; text-align:right; border:1px solid #555;">Counted Qty</th>
+                                <th style="padding:5px; text-align:right; border:1px solid #555;">Difference</th>
+                                <th style="padding:5px; text-align:left; border:1px solid #555;">UoM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="row_num" t-value="0"/>
+                            <t t-foreach="cc.line_ids" t-as="line">
+                                <t t-set="row_num" t-value="row_num + 1"/>
+                                <t t-set="has_diff" t-value="line.difference_qty != 0"/>
+                                <tr t-attf-style="background:#{has_diff and '#fff3f3' or (row_num % 2 == 0 and '#f9f9f9' or '#ffffff')}">
+                                    <td style="padding:4px; border:1px solid #ddd; text-align:center;"><t t-esc="row_num"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd;"><t t-esc="line.product_id.display_name"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd;"><t t-esc="line.lot_id.name or ''"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd;"><t t-esc="line.package_id.name or ''"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd; text-align:right;"><t t-esc="'%.3f' % line.expected_qty"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd; text-align:right;">
+                                        <t t-if="cc.state == 'done'"><t t-esc="'%.3f' % line.counted_qty"/></t>
+                                        <t t-else="">___________</t>
+                                    </td>
+                                    <td t-attf-style="padding:4px; border:1px solid #ddd; text-align:right; #{has_diff and 'color:red; font-weight:bold;' or ''}">
+                                        <t t-if="cc.state == 'done'"><t t-esc="'%+.3f' % line.difference_qty"/></t>
+                                        <t t-else="">—</t>
+                                    </td>
+                                    <td style="padding:4px; border:1px solid #ddd;"><t t-esc="line.uom_id.name"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- Notes -->
+                    <t t-if="cc.note">
+                        <div style="margin-top:12px; font-size:8pt; border:1px solid #ddd; padding:8px;">
+                            <strong>Notes:</strong> <t t-esc="cc.note"/>
+                        </div>
+                    </t>
+
+                    <!-- Signature Block -->
+                    <table style="width:100%; margin-top:30px; font-size:9pt;">
+                        <tr>
+                            <td style="width:50%; padding-right:20px;">
+                                <div style="border-top:1px solid #000; margin-top:40px; padding-top:4px; text-align:center;">Counter Signature &amp; Date</div>
+                            </td>
+                            <td style="width:50%; padding-left:20px;">
+                                <div style="border-top:1px solid #000; margin-top:40px; padding-top:4px; text-align:center;">Supervisor Signature &amp; Date</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_whm_cycle_count" model="ir.actions.report">
+        <field name="name">Cycle Count Sheet</field>
+        <field name="model">whm.cycle.count</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">whm.report_whm_cycle_count_document</field>
+        <field name="report_file">whm_cycle_count_sheet</field>
+        <field name="binding_model_id" ref="whm.model_whm_cycle_count"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+</odoo>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="ir_cron_whm_capacity_snapshot" model="ir.cron">
+            <field name="name">WHM: Hourly Capacity Snapshot</field>
+            <field name="model_id" ref="whm.model_whm_location_capacity_snapshot"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_snapshot_capacity()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active">True</field>
+        </record>
+
+        <record id="ir_cron_whm_prune_snapshots" model="ir.cron">
+            <field name="name">WHM: Prune Old Capacity Snapshots (30 days)</field>
+            <field name="model_id" ref="whm.model_whm_location_capacity_snapshot"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_prune_old_snapshots()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active">True</field>
+        </record>
+
+        <record id="ir_cron_whm_prune_scan_logs" model="ir.cron">
+            <field name="name">WHM: Prune Old Scan Logs (90 days)</field>
+            <field name="model_id" ref="whm.model_whm_scan_log"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_prune_old_scans()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>

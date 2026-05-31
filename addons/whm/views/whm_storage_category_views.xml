@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ── Storage Category: add WHM capacity fields ─────────────────────── -->
+    <record id="view_whm_storage_category_form" model="ir.ui.view">
+        <field name="name">stock.storage.category.form.whm</field>
+        <field name="model">stock.storage.category</field>
+        <field name="inherit_id" ref="stock.stock_storage_category_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='max_weight']" position="after">
+                <field name="max_volume" string="Max Volume (m³)"/>
+                <field name="max_lpn_count" string="Max LPN Count"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

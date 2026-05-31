@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_whm_lpn_auto" model="ir.sequence">
+            <field name="name">WHM LPN Auto-Number</field>
+            <field name="code">whm.lpn.auto</field>
+            <field name="prefix">LPN/</field>
+            <field name="padding">7</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_whm_cycle_count" model="ir.sequence">
+            <field name="name">WHM Cycle Count</field>
+            <field name="code">whm.cycle.count</field>
+            <field name="prefix">CC/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

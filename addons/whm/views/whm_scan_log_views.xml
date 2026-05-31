@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ── Scan Log List ─────────────────────────────────────────────── -->
+    <record id="view_whm_scan_log_list" model="ir.ui.view">
+        <field name="name">whm.scan.log.list</field>
+        <field name="model">whm.scan.log</field>
+        <field name="arch" type="xml">
+            <list string="Scan Log" create="false" edit="false"
+                  decoration-danger="scan_result == 'error' or scan_result == 'not_found'"
+                  decoration-success="scan_result == 'rack_suggested' or scan_result == 'pod_dispatched'">
+                <field name="scan_date"/>
+                <field name="user_id"/>
+                <field name="barcode"/>
+                <field name="lpn_id"/>
+                <field name="scan_result" widget="badge"
+                       decoration-success="scan_result in ('rack_suggested','pod_dispatched')"
+                       decoration-warning="scan_result == 'lpn_found'"
+                       decoration-danger="scan_result in ('not_found','error')"/>
+                <field name="location_id" optional="show"/>
+                <field name="note" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── Scan Log Search ───────────────────────────────────────────── -->
+    <record id="view_whm_scan_log_search" model="ir.ui.view">
+        <field name="name">whm.scan.log.search</field>
+        <field name="model">whm.scan.log</field>
+        <field name="arch" type="xml">
+            <search string="Scan Log">
+                <field name="barcode"/>
+                <field name="lpn_id"/>
+                <field name="user_id"/>
+                <filter string="Not Found" name="not_found"
+                        domain="[('scan_result','=','not_found')]"/>
+                <filter string="Errors" name="errors"
+                        domain="[('scan_result','=','error')]"/>
+                <filter string="Today" name="today"
+                        domain="[('scan_date','>=',context_today())]"/>
+                <group>
+                    <filter string="User" name="group_user"
+                            context="{'group_by':'user_id'}"/>
+                    <filter string="Result" name="group_result"
+                            context="{'group_by':'scan_result'}"/>
+                    <filter string="Date" name="group_date"
+                            context="{'group_by':'scan_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── Scan Log Action ───────────────────────────────────────────── -->
+    <record id="action_whm_scan_log" model="ir.actions.act_window">
+        <field name="name">Scan Log</field>
+        <field name="res_model">whm.scan.log</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No scans recorded yet.</p>
+            <p>All WHM barcode scans are recorded here for audit purposes.</p>
+        </field>
+    </record>
+</odoo>

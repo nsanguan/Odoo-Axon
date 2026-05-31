@@ -1,0 +1,31 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_whm_lpn_user,WHM LPN User,stock.model_stock_package,whm.group_whm_user,1,1,1,0
+access_whm_lpn_manager,WHM LPN Manager,stock.model_stock_package,whm.group_whm_manager,1,1,1,1
+access_whm_storage_category_user,WHM Storage Category User,stock.model_stock_storage_category,whm.group_whm_user,1,0,0,0
+access_whm_storage_category_manager,WHM Storage Category Manager,stock.model_stock_storage_category,whm.group_whm_manager,1,1,1,1
+access_whm_auto_rack_config_user,WHM Auto Rack Config User,whm.model_whm_auto_rack_config,whm.group_whm_user,1,0,0,0
+access_whm_auto_rack_config_manager,WHM Auto Rack Config Manager,whm.model_whm_auto_rack_config,whm.group_whm_manager,1,1,1,1
+access_whm_capacity_snapshot_user,WHM Capacity Snapshot User,whm.model_whm_location_capacity_snapshot,whm.group_whm_user,1,0,0,0
+access_whm_capacity_snapshot_manager,WHM Capacity Snapshot Manager,whm.model_whm_location_capacity_snapshot,whm.group_whm_manager,1,1,1,1
+access_whm_unpack_wizard_user,WHM Unpack Wizard User,whm.model_whm_unpack_wizard,whm.group_whm_user,1,1,1,1
+access_whm_unpack_wizard_line_user,WHM Unpack Wizard Line User,whm.model_whm_unpack_wizard_line,whm.group_whm_user,1,1,1,1
+access_whm_move_wizard_user,WHM Move Wizard User,whm.model_whm_move_wizard,whm.group_whm_user,1,1,1,1
+access_whm_merge_wizard_user,WHM Merge Wizard User,whm.model_whm_lpn_merge_wizard,whm.group_whm_user,1,1,1,1
+access_whm_split_wizard_user,WHM Split Wizard User,whm.model_whm_lpn_split_wizard,whm.group_whm_user,1,1,1,1
+access_whm_split_wizard_line_user,WHM Split Wizard Line User,whm.model_whm_lpn_split_wizard_line,whm.group_whm_user,1,1,1,1
+access_whm_pod_wizard_driver,WHM POD Wizard Driver,whm.model_whm_pod_wizard,whm.group_whm_driver,1,1,1,1
+access_whm_pod_wizard_user,WHM POD Wizard User,whm.model_whm_pod_wizard,whm.group_whm_user,1,1,1,1
+access_whm_pack_wizard_user,WHM Pack Wizard User,whm.model_whm_pack_wizard,whm.group_whm_user,1,1,1,1
+access_whm_pack_wizard_line_user,WHM Pack Wizard Line User,whm.model_whm_pack_wizard_line,whm.group_whm_user,1,1,1,1
+access_whm_grn_pack_wizard_user,WHM GRN Pack Wizard User,whm.model_whm_grn_pack_wizard,whm.group_whm_user,1,1,1,1
+access_whm_grn_pack_wizard_line_user,WHM GRN Pack Wizard Line User,whm.model_whm_grn_pack_wizard_line,whm.group_whm_user,1,1,1,1
+access_whm_load_lpn_wizard_user,WHM Load LPN Wizard User,whm.model_whm_load_lpn_wizard,whm.group_whm_user,1,1,1,1
+access_whm_mrp_workorder_user,WHM MRP Workorder User,mrp.model_mrp_workorder,whm.group_whm_user,1,1,0,0
+access_whm_fleet_vehicle_user,WHM Fleet Vehicle User,fleet.model_fleet_vehicle,whm.group_whm_user,1,0,0,0
+access_whm_cycle_count_user,WHM Cycle Count User,whm.model_whm_cycle_count,whm.group_whm_user,1,1,1,0
+access_whm_cycle_count_manager,WHM Cycle Count Manager,whm.model_whm_cycle_count,whm.group_whm_manager,1,1,1,1
+access_whm_cycle_count_line_user,WHM Cycle Count Line User,whm.model_whm_cycle_count_line,whm.group_whm_user,1,1,1,0
+access_whm_cycle_count_line_manager,WHM Cycle Count Line Manager,whm.model_whm_cycle_count_line,whm.group_whm_manager,1,1,1,1
+access_whm_scan_log_user,WHM Scan Log User,whm.model_whm_scan_log,whm.group_whm_user,1,1,0,0
+access_whm_scan_log_manager,WHM Scan Log Manager,whm.model_whm_scan_log,whm.group_whm_manager,1,1,1,1
+access_whm_unload_lpn_wizard,WHM Unload LPN Wizard,whm.model_whm_unload_lpn_wizard,whm.group_whm_user,1,1,1,1

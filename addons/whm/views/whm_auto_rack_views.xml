@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ── Auto Rack Config Views ─────────────────────────────────────────── -->
+    <!-- Views are defined in whm_location_capacity_views.xml; this file just
+         adds the action stub so the manifest keeps one view file per concern. -->
+</odoo>

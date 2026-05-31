@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_whm_unpack_wizard_form" model="ir.ui.view">
+        <field name="name">whm.unpack.wizard.form</field>
+        <field name="model">whm.unpack.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Partial Unpack LPN">
+                <sheet>
+                    <group>
+                        <field name="lpn_id" readonly="1"/>
+                        <field name="destination_location_id"/>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="selected"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="lot_id" readonly="1"/>
+                            <field name="available_qty" readonly="1"/>
+                            <field name="unpack_qty"/>
+                            <field name="uom_id" readonly="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button name="action_unpack" string="Unpack" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
