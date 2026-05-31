@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ── Mass LPN: Activate Selected ──────────────────────────────── -->
+        <record id="action_server_whm_lpn_activate" model="ir.actions.server">
+            <field name="name">Activate LPNs</field>
+            <field name="model_id" ref="whm.model_stock_package"/>
+            <field name="binding_model_id" ref="whm.model_stock_package"/>
+            <field name="binding_view_types">list</field>
+            <field name="group_ids" eval="[(4, ref('whm.group_whm_user'))]"/>
+            <field name="state">code</field>
+            <field name="code">records.action_activate()</field>
+        </record>
+
+        <!-- ── Mass LPN: Set In Transit ─────────────────────────────────── -->
+        <record id="action_server_whm_lpn_in_transit" model="ir.actions.server">
+            <field name="name">Set In Transit</field>
+            <field name="model_id" ref="whm.model_stock_package"/>
+            <field name="binding_model_id" ref="whm.model_stock_package"/>
+            <field name="binding_view_types">list</field>
+            <field name="group_ids" eval="[(4, ref('whm.group_whm_user'))]"/>
+            <field name="state">code</field>
+            <field name="code">records.action_set_in_transit()</field>
+        </record>
+
+        <!-- ── Mass Cycle Count: Cancel Selected ────────────────────────── -->
+        <record id="action_server_whm_cycle_count_cancel" model="ir.actions.server">
+            <field name="name">Cancel Cycle Counts</field>
+            <field name="model_id" ref="whm.model_whm_cycle_count"/>
+            <field name="binding_model_id" ref="whm.model_whm_cycle_count"/>
+            <field name="binding_view_types">list</field>
+            <field name="group_ids" eval="[(4, ref('whm.group_whm_manager'))]"/>
+            <field name="state">code</field>
+            <field name="code">
+for record in records:
+    try:
+        record.action_cancel()
+    except Exception:
+        pass
+            </field>
+        </record>
+
+        <!-- ── Mass Cycle Count: Reset to Draft ─────────────────────────── -->
+        <record id="action_server_whm_cycle_count_reset" model="ir.actions.server">
+            <field name="name">Reset to Draft</field>
+            <field name="model_id" ref="whm.model_whm_cycle_count"/>
+            <field name="binding_model_id" ref="whm.model_whm_cycle_count"/>
+            <field name="binding_view_types">list</field>
+            <field name="group_ids" eval="[(4, ref('whm.group_whm_manager'))]"/>
+            <field name="state">code</field>
+            <field name="code">
+for record in records:
+    try:
+        record.action_reset_to_draft()
+    except Exception:
+        pass
+            </field>
+        </record>
+    </data>
+</odoo>

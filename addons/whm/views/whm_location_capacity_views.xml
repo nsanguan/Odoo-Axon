@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ── Location: inject WHM capacity metrics into form ───────────────── -->
+    <record id="view_whm_location_capacity_form" model="ir.ui.view">
+        <field name="name">stock.location.form.whm.capacity</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='storage_category_id']" position="after">
+                <separator string="WHM Capacity Utilisation"/>
+                <group col="4">
+                    <field name="capacity_status" widget="badge"
+                           decoration-success="capacity_status == 'ok'"
+                           decoration-warning="capacity_status == 'warning'"
+                           decoration-danger="capacity_status == 'critical'"/>
+                    <field name="used_weight_pct" string="Weight %"/>
+                    <field name="used_volume_pct" string="Volume %"/>
+                    <field name="used_lpn_pct" string="LPN Slots %"/>
+                </group>
+                <group col="4">
+                    <field name="current_volume" string="Current Volume (m³)"/>
+                    <field name="forecast_volume" string="Forecast Volume (m³)"/>
+                    <field name="current_lpn_count" string="LPNs Currently"/>
+                </group>
+                <div class="mt8">
+                    <button name="action_whm_view_lpns" string="View Loaded LPNs"
+                            type="object" class="btn-secondary btn-sm"
+                            invisible="current_lpn_count == 0"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── Location List: add capacity status column ─────────────────────── -->
+    <record id="view_whm_location_capacity_list" model="ir.ui.view">
+        <field name="name">stock.location.list.whm.capacity</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_tree2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="capacity_status" widget="badge" optional="show"
+                       decoration-success="capacity_status == 'ok'"
+                       decoration-warning="capacity_status == 'warning'"
+                       decoration-danger="capacity_status == 'critical'"/>
+                <field name="used_weight_pct" optional="show"/>
+                <field name="used_volume_pct" optional="show"/>
+                <field name="current_lpn_count" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── Auto Rack Config Form ──────────────────────────────────────────── -->
+    <record id="view_whm_auto_rack_config_form" model="ir.ui.view">
+        <field name="name">whm.auto.rack.config.form</field>
+        <field name="model">whm.auto.rack.config</field>
+        <field name="arch" type="xml">
+            <form string="Auto Rack Configuration">
+                <header>
+                    <button name="action_test_suggestion" string="Test Suggestion"
+                            type="object" class="btn-secondary"
+                            invisible="not putaway_zone_id"
+                            confirm="This will run the rack-scoring algorithm on the most recent LPN. Continue?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="warehouse_id"/>
+                        <field name="putaway_zone_id"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_whm_auto_rack_config_list" model="ir.ui.view">
+        <field name="name">whm.auto.rack.config.list</field>
+        <field name="model">whm.auto.rack.config</field>
+        <field name="arch" type="xml">
+            <list string="Auto Rack Configurations">
+                <field name="warehouse_id"/>
+                <field name="putaway_zone_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_whm_auto_rack_config" model="ir.actions.act_window">
+        <field name="name">Auto Rack Configuration</field>
+        <field name="res_model">whm.auto.rack.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ── Capacity Snapshot List (readonly) ─────────────────────────────── -->
+    <record id="view_whm_capacity_snapshot_list" model="ir.ui.view">
+        <field name="name">whm.location.capacity.snapshot.list</field>
+        <field name="model">whm.location.capacity.snapshot</field>
+        <field name="arch" type="xml">
+            <list string="Capacity Snapshots" create="false" edit="false">
+                <field name="snapshot_date"/>
+                <field name="location_id"/>
+                <field name="weight_pct" string="Weight %"/>
+                <field name="volume_pct" string="Volume %"/>
+                <field name="lpn_count"/>
+                <field name="lpn_pct" string="LPN %"/>
+                <field name="capacity_status" widget="badge"
+                       decoration-success="capacity_status == 'ok'"
+                       decoration-warning="capacity_status == 'warning'"
+                       decoration-danger="capacity_status == 'critical'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── Capacity Snapshot Graph View ──────────────────────────────────── -->
+    <record id="view_whm_capacity_snapshot_graph" model="ir.ui.view">
+        <field name="name">whm.location.capacity.snapshot.graph</field>
+        <field name="model">whm.location.capacity.snapshot</field>
+        <field name="arch" type="xml">
+            <graph string="Capacity Trend" type="line" stacked="false">
+                <field name="snapshot_date" type="row"/>
+                <field name="weight_pct" type="measure"/>
+                <field name="volume_pct" type="measure"/>
+                <field name="lpn_pct" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ── Capacity Snapshot Pivot View ──────────────────────────────────── -->
+    <record id="view_whm_capacity_snapshot_pivot" model="ir.ui.view">
+        <field name="name">whm.location.capacity.snapshot.pivot</field>
+        <field name="model">whm.location.capacity.snapshot</field>
+        <field name="arch" type="xml">
+            <pivot string="Capacity Pivot">
+                <field name="location_id" type="row"/>
+                <field name="snapshot_date" type="col"/>
+                <field name="weight_pct" type="measure"/>
+                <field name="volume_pct" type="measure"/>
+                <field name="lpn_pct" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_whm_capacity_snapshot" model="ir.actions.act_window">
+        <field name="name">Capacity History</field>
+        <field name="res_model">whm.location.capacity.snapshot</field>
+        <field name="view_mode">list,graph,pivot</field>
+        <field name="view_ids" eval="[
+            (5,0,0),
+            (0,0,{'view_mode':'list','view_id':ref('whm.view_whm_capacity_snapshot_list')}),
+            (0,0,{'view_mode':'graph','view_id':ref('whm.view_whm_capacity_snapshot_graph')}),
+            (0,0,{'view_mode':'pivot','view_id':ref('whm.view_whm_capacity_snapshot_pivot')}),
+        ]"/>
+    </record>
+
+    <!-- ── Capacity Dashboard: internal locations with WHM metrics ───────── -->
+    <record id="view_whm_capacity_dashboard_list" model="ir.ui.view">
+        <field name="name">stock.location.list.whm.dashboard</field>
+        <field name="model">stock.location</field>
+        <field name="arch" type="xml">
+            <list string="Capacity Dashboard" create="false" edit="false"
+                  decoration-danger="capacity_status == 'critical'"
+                  decoration-warning="capacity_status == 'warning'">
+                <field name="complete_name" string="Location"/>
+                <field name="storage_category_id" optional="show"/>
+                <field name="current_lpn_count" string="LPNs"/>
+                <field name="capacity_status" widget="badge"
+                       decoration-success="capacity_status == 'ok'"
+                       decoration-warning="capacity_status == 'warning'"
+                       decoration-danger="capacity_status == 'critical'"
+                       optional="show"/>
+                <field name="used_weight_pct" string="Weight %" optional="show"/>
+                <field name="used_volume_pct" string="Volume %" optional="show"/>
+                <field name="used_lpn_pct" string="LPN Slots %" optional="show"/>
+                <field name="current_volume" string="Volume m³" optional="show"/>
+                <field name="forecast_volume" string="Forecast m³" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_whm_capacity_dashboard_search" model="ir.ui.view">
+        <field name="name">stock.location.search.whm.dashboard</field>
+        <field name="model">stock.location</field>
+        <field name="arch" type="xml">
+            <search string="Capacity Dashboard">
+                <field name="complete_name" string="Location"/>
+                <field name="storage_category_id"/>
+                <filter name="filter_critical" string="Critical"
+                        domain="[('capacity_status','=','critical')]"/>
+                <filter name="filter_warning" string="Warning"
+                        domain="[('capacity_status','=','warning')]"/>
+                <filter name="filter_ok" string="OK"
+                        domain="[('capacity_status','=','ok')]"/>
+                <filter name="filter_has_lpns" string="Has LPNs"
+                        domain="[('current_lpn_count', '>', 0)]"/>
+                <group>
+                    <filter name="group_category" string="Storage Category"
+                            context="{'group_by': 'storage_category_id'}"/>
+                    <filter name="group_status" string="Status"
+                            context="{'group_by': 'capacity_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_whm_capacity_dashboard" model="ir.actions.act_window">
+        <field name="name">Capacity Dashboard</field>
+        <field name="res_model">stock.location</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('usage','=','internal'),('storage_category_id','!=',False),('active','=',True)]</field>
+        <field name="context">{'search_default_filter_critical': 0}</field>
+        <field name="view_ids" eval="[
+            (5,0,0),
+            (0,0,{'view_mode':'list','view_id':ref('whm.view_whm_capacity_dashboard_list')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No storage locations with capacity limits configured.
+            </p>
+            <p>Set a Storage Category with Max Weight, Volume, or LPN Count on a location to track utilisation here.</p>
+        </field>
+    </record>
+</odoo>

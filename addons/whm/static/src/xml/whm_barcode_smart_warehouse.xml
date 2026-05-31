@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <!-- Systray handler: invisible — just listens for barcode events -->
+    <t t-name="whm.WhmSmartBarcodeHandler">
+        <t t-if="state.scanning">
+            <span class="o_menu_sections_item d-flex align-items-center px-2 text-muted small">
+                <i class="fa fa-barcode me-1"/> Scanning…
+            </span>
+        </t>
+    </t>
+
+    <!-- Rack Suggestion Dialog -->
+    <t t-name="whm.WhmRackSuggestionDialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Auto-Rack Suggestions — LPN <t t-esc="props.lpn.name"/>
+                    </h5>
+                    <button type="button" class="btn-close" t-on-click="cancel"/>
+                </div>
+                <div class="modal-body">
+                    <t t-if="!props.suggestions.length">
+                        <div class="alert alert-warning">
+                            No suitable rack locations found for this LPN.
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <p class="text-muted">
+                            Select the best rack location. Scored by weight, volume, and LPN capacity.
+                        </p>
+                        <div class="list-group">
+                            <t t-foreach="props.suggestions" t-as="s" t-key="s.location_id">
+                                <button
+                                    type="button"
+                                    t-attf-class="list-group-item list-group-item-action
+                                        {{ state.selectedLocationId === s.location_id ? 'active' : '' }}"
+                                    t-on-click="() => selectLocation(s.location_id)"
+                                >
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">
+                                            <t t-esc="s.complete_name"/>
+                                        </h6>
+                                        <span t-attf-class="badge rounded-pill
+                                            {{ s.capacity_status === 'ok' ? 'bg-success' :
+                                               s.capacity_status === 'warning' ? 'bg-warning text-dark' : 'bg-danger' }}">
+                                            <t t-esc="s.score"/>%
+                                        </span>
+                                    </div>
+                                    <div class="small text-muted d-flex gap-3 mt-1">
+                                        <span>Weight: <t t-esc="s.weight_pct"/>%</span>
+                                        <span>Volume: <t t-esc="s.volume_pct"/>%</span>
+                                        <span>LPN slots: <t t-esc="s.lpn_pct"/>%</span>
+                                        <t t-if="s.available_volume_cbm !== null">
+                                            <span>Free: <t t-esc="s.available_volume_cbm"/> m³</span>
+                                        </t>
+                                    </div>
+                                </button>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" t-on-click="cancel">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary"
+                            t-att-disabled="!state.selectedLocationId"
+                            t-on-click="confirm">
+                        Confirm Move
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

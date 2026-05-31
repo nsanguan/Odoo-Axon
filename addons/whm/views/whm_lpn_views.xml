@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ── LPN Form ───────────────────────────────────────────────────────── -->
+    <record id="view_whm_lpn_form" model="ir.ui.view">
+        <field name="name">whm.lpn.form</field>
+        <field name="model">stock.package</field>
+        <field name="arch" type="xml">
+            <form string="LPN">
+                <header>
+                    <button name="action_activate" string="Activate" type="object"
+                            invisible="lpn_state != 'draft'"
+                            class="btn-primary"/>
+                    <button name="action_set_in_transit" string="In Transit" type="object"
+                            invisible="lpn_state not in ['active']"/>
+                    <button name="action_ship" string="Ship" type="object"
+                            invisible="lpn_state not in ['on_truck', 'in_transit']"/>
+                    <button name="action_open_pack_wizard" string="Pack Into" type="object"
+                            class="btn-primary"
+                            invisible="lpn_state in ['shipped'] or not is_lpn"/>
+                    <button name="action_move_lpn" string="Move" type="object"
+                            class="btn-secondary"
+                            invisible="lpn_state not in ['active', 'in_transit']"/>
+                    <button name="action_partial_unpack" string="Partial Unpack" type="object"
+                            class="btn-secondary"
+                            invisible="lpn_state in ['shipped', 'empty'] or not is_lpn"/>
+                    <button name="action_full_unpack" string="Full Unpack" type="object"
+                            class="btn-secondary"
+                            invisible="lpn_state in ['shipped', 'empty'] or not is_lpn"
+                            confirm="Unpack ALL contents from this LPN? Quants will be released to the location."/>
+                    <button name="action_split_lpn" string="Split" type="object"
+                            class="btn-secondary"
+                            invisible="lpn_state in ['shipped', 'empty'] or not is_lpn"/>
+                    <button name="action_merge_lpns" string="Merge Into" type="object"
+                            class="btn-secondary"
+                            invisible="lpn_state in ['shipped'] or not is_lpn"/>
+                    <button name="%(whm.action_report_whm_lpn_label)d" string="Print Label"
+                            type="action" class="btn-secondary"
+                            invisible="not is_lpn"/>
+                    <field name="lpn_state" widget="statusbar"
+                           statusbar_visible="draft,active,in_transit,on_truck,shipped"
+                           invisible="not is_lpn"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_batch" type="object"
+                                class="oe_stat_button" icon="fa-truck"
+                                invisible="not batch_id">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Trip</span>
+                                <span class="o_stat_value"><field name="batch_id"/></span>
+                            </div>
+                        </button>
+                        <button name="action_open_vehicle" type="object"
+                                class="oe_stat_button" icon="fa-car"
+                                invisible="not fleet_vehicle_id">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Vehicle</span>
+                                <span class="o_stat_value"><field name="fleet_vehicle_id"/></span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identity">
+                            <field name="is_lpn"/>
+                            <field name="origin_ref"/>
+                            <field name="location_id"/>
+                        </group>
+                        <group string="Physical">
+                            <field name="tare_weight"/>
+                            <field name="shipping_weight" string="Net Weight (kg)"/>
+                            <field name="gross_weight"/>
+                            <field name="volume"/>
+                        </group>
+                    </group>
+                    <group string="Logistics">
+                        <field name="fleet_vehicle_id"/>
+                        <field name="batch_id"/>
+                        <field name="last_move_date"/>
+                        <field name="last_state_change"/>
+                        <field name="days_in_state"/>
+                        <field name="is_stale" widget="boolean_toggle" readonly="1"/>
+                    </group>
+                    <group string="LPN Nesting">
+                        <field name="parent_lpn_id"/>
+                        <field name="child_lpn_count" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Contents">
+                            <field name="contained_quant_ids" mode="list">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="lot_id"/>
+                                    <field name="quantity"/>
+                                    <field name="reserved_quantity"/>
+                                    <field name="product_uom_id" optional="show"/>
+                                    <field name="location_id" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Nested LPNs" invisible="child_lpn_count == 0">
+                            <field name="child_lpn_ids" mode="list">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="lpn_state" widget="badge"/>
+                                    <field name="gross_weight"/>
+                                    <field name="volume"/>
+                                    <field name="location_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── LPN List ──────────────────────────────────────────────────────── -->
+    <record id="view_whm_lpn_list" model="ir.ui.view">
+        <field name="name">whm.lpn.list</field>
+        <field name="model">stock.package</field>
+        <field name="arch" type="xml">
+            <list string="LPNs" multi_edit="1">
+                <field name="name"/>
+                <field name="origin_ref" optional="show"/>
+                <field name="location_id"/>
+                <field name="lpn_state" widget="badge"
+                       decoration-success="lpn_state == 'active'"
+                       decoration-warning="lpn_state == 'in_transit'"
+                       decoration-info="lpn_state == 'on_truck'"
+                       decoration-muted="lpn_state == 'empty'"
+                       optional="show"/>
+                <field name="gross_weight" optional="show"/>
+                <field name="volume" optional="show"/>
+                <field name="fleet_vehicle_id" optional="show"/>
+                <field name="last_move_date" optional="show"/>
+                <field name="days_in_state" optional="show"/>
+                <field name="is_stale" widget="boolean" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── LPN Search ────────────────────────────────────────────────────── -->
+    <record id="view_whm_lpn_search" model="ir.ui.view">
+        <field name="name">whm.lpn.search</field>
+        <field name="model">stock.package</field>
+        <field name="arch" type="xml">
+            <search string="LPN Search">
+                <field name="name" string="LPN Number"/>
+                <field name="origin_ref"/>
+                <field name="location_id"/>
+                <field name="fleet_vehicle_id"/>
+                <filter string="Active" name="active" domain="[('lpn_state','=','active')]"/>
+                <filter string="In Transit" name="in_transit" domain="[('lpn_state','=','in_transit')]"/>
+                <filter string="On Truck" name="on_truck" domain="[('lpn_state','=','on_truck')]"/>
+                <filter string="Shipped" name="shipped" domain="[('lpn_state','=','shipped')]"/>
+                <filter string="Empty" name="empty" domain="[('lpn_state','=','empty')]"/>
+                <separator/>
+                <filter string="Is LPN" name="is_lpn" domain="[('is_lpn','=',True)]"/>
+                <!-- Stale LPNs: those in active/in_transit with no state change recorded recently -->
+                <filter string="Long Active (no recent state change)" name="long_active"
+                        domain="[('lpn_state','in',['active','in_transit']),('last_state_change','=',False)]"/>
+                <separator/>
+                <filter string="Has Parent LPN" name="has_parent" domain="[('parent_lpn_id','!=',False)]"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by':'lpn_state'}"/>
+                    <filter string="Location" name="group_location" context="{'group_by':'location_id'}"/>
+                    <filter string="Vehicle" name="group_vehicle" context="{'group_by':'fleet_vehicle_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── LPN Action ─────────────────────────────────────────────────────── -->
+    <record id="action_whm_lpn_list" model="ir.actions.act_window">
+        <field name="name">LPNs</field>
+        <field name="res_model">stock.package</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_lpn', '=', True)]</field>
+        <field name="context">{'default_is_lpn': True, 'search_default_is_lpn': 1}</field>
+        <field name="view_ids" eval="[
+            (5,0,0),
+            (0,0,{'view_mode':'list','view_id':ref('whm.view_whm_lpn_list')}),
+            (0,0,{'view_mode':'form','view_id':ref('whm.view_whm_lpn_form')}),
+        ]"/>
+    </record>
+</odoo>

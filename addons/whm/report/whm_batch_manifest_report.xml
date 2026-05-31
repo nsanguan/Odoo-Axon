@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ── Batch Trip Manifest Report ────────────────────────────────────── -->
+    <template id="report_whm_batch_manifest_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="batch">
+                <div style="font-family:Arial,sans-serif; padding:20px; page-break-after:always;">
+                    <!-- Header -->
+                    <table style="width:100%; border-bottom:2px solid #000; margin-bottom:12px;">
+                        <tr>
+                            <td style="font-size:20pt; font-weight:bold; vertical-align:bottom;">
+                                LOGISTICS TRIP MANIFEST
+                            </td>
+                            <td style="text-align:right; vertical-align:top; font-size:9pt; color:#555;">
+                                <div>Printed: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/></div>
+                                <div><t t-esc="batch.company_id.name"/></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Trip Details -->
+                    <table style="width:100%; margin-bottom:12px; font-size:9pt;">
+                        <tr>
+                            <td style="width:25%; font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Trip</td>
+                            <td style="width:25%; padding:4px; border:1px solid #ccc;"><t t-esc="batch.name"/></td>
+                            <td style="width:25%; font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Vehicle</td>
+                            <td style="width:25%; padding:4px; border:1px solid #ccc;"><t t-esc="batch.vehicle_id.license_plate or batch.vehicle_id.name or '-'"/></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Departure</td>
+                            <td style="padding:4px; border:1px solid #ccc;"><t t-esc="batch.departure_date or '-'"/></td>
+                            <td style="font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Arrival</td>
+                            <td style="padding:4px; border:1px solid #ccc;"><t t-esc="batch.arrival_date or '-'"/></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">LPN Count</td>
+                            <td style="padding:4px; border:1px solid #ccc;"><t t-esc="batch.lpn_count"/></td>
+                            <td style="font-weight:bold; background:#f0f0f0; padding:4px; border:1px solid #ccc;">Total Weight (kg)</td>
+                            <td style="padding:4px; border:1px solid #ccc;"><t t-esc="'%.2f' % (batch.lpn_total_weight or 0)"/></td>
+                        </tr>
+                    </table>
+
+                    <!-- LPN Table -->
+                    <div style="font-weight:bold; font-size:10pt; margin-bottom:4px;">LPN Manifest</div>
+                    <table style="width:100%; border-collapse:collapse; font-size:8pt;">
+                        <thead>
+                            <tr style="background:#333; color:#fff;">
+                                <th style="padding:5px; text-align:left; border:1px solid #555;">#</th>
+                                <th style="padding:5px; text-align:left; border:1px solid #555;">LPN Number</th>
+                                <th style="padding:5px; text-align:left; border:1px solid #555;">Vendor Ref</th>
+                                <th style="padding:5px; text-align:left; border:1px solid #555;">Contents</th>
+                                <th style="padding:5px; text-align:right; border:1px solid #555;">Weight (kg)</th>
+                                <th style="padding:5px; text-align:right; border:1px solid #555;">Volume (m³)</th>
+                                <th style="padding:5px; text-align:center; border:1px solid #555;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="row_num" t-value="0"/>
+                            <t t-foreach="batch.lpn_ids" t-as="lpn">
+                                <t t-set="row_num" t-value="row_num + 1"/>
+                                <tr t-attf-style="background:#{row_num % 2 == 0 and '#f9f9f9' or '#ffffff'}">
+                                    <td style="padding:4px; border:1px solid #ddd; text-align:center;"><t t-esc="row_num"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd; font-weight:bold;"><t t-esc="lpn.name"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd;"><t t-esc="lpn.origin_ref or ''"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd;">
+                                        <t t-foreach="lpn.contained_quant_ids.filtered(lambda q: q.quantity &gt; 0)" t-as="quant">
+                                            <div><t t-esc="quant.product_id.display_name"/> × <t t-esc="'%.0f' % quant.quantity"/> <t t-esc="quant.product_uom_id.name"/></div>
+                                        </t>
+                                    </td>
+                                    <td style="padding:4px; border:1px solid #ddd; text-align:right;"><t t-esc="'%.2f' % (lpn.gross_weight or 0)"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd; text-align:right;"><t t-esc="'%.4f' % (lpn.volume or 0)"/></td>
+                                    <td style="padding:4px; border:1px solid #ddd; text-align:center;"><t t-esc="lpn.lpn_state"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#eee; font-weight:bold;">
+                                <td colspan="4" style="padding:4px; border:1px solid #ccc; text-align:right;">Total</td>
+                                <td style="padding:4px; border:1px solid #ccc; text-align:right;">
+                                    <t t-esc="'%.2f' % (batch.lpn_total_weight or 0)"/>
+                                </td>
+                                <td style="padding:4px; border:1px solid #ccc; text-align:right;">
+                                    <t t-esc="'%.4f' % (batch.lpn_total_volume or 0)"/>
+                                </td>
+                                <td style="border:1px solid #ccc;"/>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <!-- POD Signature Block -->
+                    <table style="width:100%; margin-top:30px; font-size:9pt;">
+                        <tr>
+                            <td style="width:50%; padding-right:20px;">
+                                <div style="border-top:1px solid #000; margin-top:40px; padding-top:4px; text-align:center;">Driver Signature &amp; Date</div>
+                            </td>
+                            <td style="width:50%; padding-left:20px;">
+                                <div style="border-top:1px solid #000; margin-top:40px; padding-top:4px; text-align:center;">Receiver Signature &amp; Date</div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- POD Notes -->
+                    <t t-if="batch.pod_notes">
+                        <div style="margin-top:12px; font-size:8pt;">
+                            <strong>Notes:</strong> <t t-esc="batch.pod_notes"/>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_whm_batch_manifest" model="ir.actions.report">
+        <field name="name">Trip Manifest</field>
+        <field name="model">stock.picking.batch</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">whm.report_whm_batch_manifest_document</field>
+        <field name="report_file">whm_batch_manifest</field>
+        <field name="binding_model_id" ref="stock_picking_batch.model_stock_picking_batch"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+</odoo>

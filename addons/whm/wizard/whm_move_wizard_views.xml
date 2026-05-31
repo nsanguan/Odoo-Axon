@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_whm_move_wizard_form" model="ir.ui.view">
+        <field name="name">whm.move.wizard.form</field>
+        <field name="model">whm.move.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Move LPN">
+                <sheet>
+                    <group>
+                        <field name="lpn_id" readonly="1"/>
+                        <field name="current_location_id" readonly="1"/>
+                        <field name="use_auto_rack"/>
+                        <field name="rack_suggestions" widget="text"
+                               readonly="1"
+                               invisible="not use_auto_rack or not rack_suggestions"
+                               string="Auto-Rack Suggestions"/>
+                        <field name="destination_location_id"/>
+                        <field name="notes"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_move" string="Move" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

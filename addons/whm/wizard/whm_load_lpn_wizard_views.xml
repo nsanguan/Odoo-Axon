@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_whm_load_lpn_wizard_form" model="ir.ui.view">
+        <field name="name">whm.load.lpn.wizard.form</field>
+        <field name="model">whm.load.lpn.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Load LPN onto Trip">
+                <group>
+                    <field name="batch_id" readonly="1"/>
+                    <field name="lpn_name" placeholder="Scan or type LPN number..."/>
+                    <field name="lpn_id" readonly="1" invisible="not lpn_id"
+                           string="Found LPN"/>
+                </group>
+                <footer>
+                    <button name="action_load" string="Load LPN" type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

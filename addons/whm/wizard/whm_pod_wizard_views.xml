@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_whm_pod_wizard_form" model="ir.ui.view">
+        <field name="name">whm.pod.wizard.form</field>
+        <field name="model">whm.pod.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirm Delivery (POD)">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Confirm physical delivery of the LPN to the customer/dock.
+                        The LPN will be marked <strong>Shipped</strong>.
+                    </div>
+                    <group>
+                        <field name="lpn_id" readonly="1"/>
+                        <field name="batch_id" readonly="1"/>
+                        <field name="recipient_name" placeholder="e.g. John Smith"/>
+                        <field name="pod_date"/>
+                        <field name="pod_notes" placeholder="Delivery condition, remarks..."/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_confirm_delivery" string="Confirm Delivery"
+                            type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

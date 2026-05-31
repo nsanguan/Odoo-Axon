@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ── Cycle Count Form ── -->
+    <record id="view_whm_cycle_count_form" model="ir.ui.view">
+        <field name="name">whm.cycle.count.form</field>
+        <field name="model">whm.cycle.count</field>
+        <field name="arch" type="xml">
+            <form string="Cycle Count">
+                <header>
+                    <button name="action_start" string="Start Count"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate" string="Validate Adjustments"
+                            type="object" class="btn-success"
+                            invisible="state != 'in_progress'"
+                            confirm="Post adjustments for all discrepant lines. This cannot be undone."/>
+                    <button name="action_refresh_lines" string="Refresh Lines"
+                            type="object" class="btn-secondary"
+                            invisible="state != 'in_progress'"
+                            confirm="Refresh expected quantities from current stock quants?"/>
+                    <button name="action_cancel" string="Cancel"
+                            type="object" class="btn-secondary"
+                            invisible="state in ('done','cancelled')"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft"
+                            type="object"
+                            invisible="state != 'cancelled'"/>
+                    <button name="%(whm.action_report_whm_cycle_count)d"
+                            string="Print Count Sheet" type="action"
+                            class="btn-secondary"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="location_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="scheduled_date"
+                                   readonly="state != 'draft'"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group>
+                            <field name="line_count" string="Total Lines"/>
+                            <field name="discrepancy_count" string="Discrepancies"
+                                   decoration-danger="discrepancy_count &gt; 0"/>
+                            <field name="done_date" readonly="1"
+                                   invisible="not done_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Count Lines" name="lines">
+                            <field name="line_ids"
+                                   readonly="state in ('done','cancelled')">
+                                <list editable="bottom"
+                                      decoration-warning="difference_qty != 0"
+                                      decoration-danger="difference_qty &lt; 0">
+                                    <field name="package_id" optional="show"/>
+                                    <field name="is_lpn_line" column_invisible="1"/>
+                                    <field name="product_id" readonly="1"/>
+                                    <field name="lot_id" readonly="1" optional="show"/>
+                                    <field name="uom_id" readonly="1"/>
+                                    <field name="expected_qty" readonly="1"/>
+                                    <field name="counted_qty"/>
+                                    <field name="difference_qty" readonly="1"
+                                           decoration-warning="difference_qty != 0"
+                                           decoration-danger="difference_qty &lt; 0"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'done'"
+                                           decoration-warning="state == 'counted'"
+                                           decoration-muted="state == 'pending'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Additional notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── Cycle Count List ── -->
+    <record id="view_whm_cycle_count_list" model="ir.ui.view">
+        <field name="name">whm.cycle.count.list</field>
+        <field name="model">whm.cycle.count</field>
+        <field name="arch" type="xml">
+            <list string="Cycle Counts"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="location_id"/>
+                <field name="scheduled_date"/>
+                <field name="responsible_id" optional="show"/>
+                <field name="line_count" string="Lines"/>
+                <field name="discrepancy_count" string="Discrepancies"
+                       decoration-warning="discrepancy_count &gt; 0"/>
+                <field name="done_date" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'in_progress'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── Cycle Count Search ── -->
+    <record id="view_whm_cycle_count_search" model="ir.ui.view">
+        <field name="name">whm.cycle.count.search</field>
+        <field name="model">whm.cycle.count</field>
+        <field name="arch" type="xml">
+            <search string="Cycle Count">
+                <field name="name" string="Reference"/>
+                <field name="location_id"/>
+                <field name="responsible_id"/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_in_progress" string="In Progress" domain="[('state','=','in_progress')]"/>
+                <filter name="filter_done" string="Done" domain="[('state','=','done')]"/>
+                <separator/>
+                <filter name="filter_today" string="Scheduled Today"
+                        domain="[('scheduled_date','=', context_today().strftime('%%Y-%%m-%%d'))]"/>
+                <group>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Scheduled Date" context="{'group_by': 'scheduled_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── Cycle Count Action ── -->
+    <record id="action_whm_cycle_count" model="ir.actions.act_window">
+        <field name="name">Cycle Counts</field>
+        <field name="res_model">whm.cycle.count</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_in_progress': 1}</field>
+    </record>
+</odoo>

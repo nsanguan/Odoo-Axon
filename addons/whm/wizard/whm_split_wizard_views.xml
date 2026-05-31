@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_whm_lpn_split_wizard_form" model="ir.ui.view">
+        <field name="name">whm.lpn.split.wizard.form</field>
+        <field name="model">whm.lpn.split.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Split LPN">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="lpn_id" readonly="1"/>
+                            <field name="new_lpn_name" placeholder="Auto-generated if empty"/>
+                        </group>
+                        <group string="Physical Dimension Split">
+                            <field name="split_weight_pct" string="Tare Weight to New LPN (%)"/>
+                            <field name="split_volume_pct" string="Volume to New LPN (%)"/>
+                        </group>
+                    </group>
+                    <separator string="Select Quantities to Split Out"/>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="product_id" readonly="1"/>
+                            <field name="lot_id" readonly="1"/>
+                            <field name="available_qty" readonly="1"/>
+                            <field name="split_qty"/>
+                            <field name="uom_id" readonly="1"/>
+                        </list>
+                    </field>
+                    <div class="alert alert-info" role="alert">
+                        Quantities entered above will move to a <strong>new LPN</strong>.
+                        The remainder stays in <strong><field name="lpn_id" readonly="1" nolabel="1"/></strong>.
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_split" string="Split" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

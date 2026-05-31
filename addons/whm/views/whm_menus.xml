@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top-level Inventory menu entry for WHM -->
+    <menuitem id="menu_whm_root"
+              name="WHM"
+              parent="stock.menu_stock_root"
+              sequence="90"/>
+
+    <!-- ── LPNs ────────────────────────────────────────────────────────────── -->
+    <menuitem id="menu_whm_lpn"
+              name="LPNs"
+              parent="menu_whm_root"
+              action="action_whm_lpn_list"
+              sequence="10"/>
+
+    <!-- ── Capacity ──────────────────────────────────────────────────────────── -->
+    <menuitem id="menu_whm_capacity"
+              name="Capacity"
+              parent="menu_whm_root"
+              sequence="20"/>
+
+    <menuitem id="menu_whm_auto_rack_config"
+              name="Auto Rack Configuration"
+              parent="menu_whm_capacity"
+              action="action_whm_auto_rack_config"
+              sequence="10"
+              groups="whm.group_whm_manager"/>
+
+    <menuitem id="menu_whm_capacity_dashboard"
+              name="Capacity Dashboard"
+              parent="menu_whm_capacity"
+              action="whm.action_whm_capacity_dashboard"
+              sequence="15"/>
+
+    <menuitem id="menu_whm_capacity_snapshot"
+              name="Capacity History"
+              parent="menu_whm_capacity"
+              action="action_whm_capacity_snapshot"
+              sequence="20"/>
+
+    <!-- ── Cycle Counts ─────────────────────────────────────────────────── -->
+    <menuitem id="menu_whm_cycle_counts"
+              name="Cycle Counts"
+              parent="menu_whm_root"
+              action="action_whm_cycle_count"
+              sequence="30"
+              groups="whm.group_whm_user"/>
+
+    <!-- ── Logistics ────────────────────────────────────────────────────── -->
+    <menuitem id="menu_whm_logistics"
+              name="Logistics"
+              parent="menu_whm_root"
+              sequence="40"/>
+
+    <menuitem id="menu_whm_logistics_trips"
+              name="Trips"
+              parent="menu_whm_logistics"
+              action="whm.action_whm_logistics_trips"
+              sequence="10"/>
+
+    <!-- ── Operations ───────────────────────────────────────────────────── -->
+    <menuitem id="menu_whm_operations"
+              name="Operations"
+              parent="menu_whm_root"
+              sequence="50"
+              groups="whm.group_whm_user"/>
+
+    <menuitem id="menu_whm_workorders"
+              name="LPN Workorders"
+              parent="menu_whm_operations"
+              action="whm.action_whm_workorders"
+              sequence="10"
+              groups="whm.group_whm_user"/>
+
+    <!-- ── Reporting / Audit ─────────────────────────────────────────── -->
+    <menuitem id="menu_whm_reporting"
+              name="Reporting"
+              parent="menu_whm_root"
+              sequence="60"
+              groups="whm.group_whm_manager"/>
+
+    <menuitem id="menu_whm_scan_log"
+              name="Scan Log"
+              parent="menu_whm_reporting"
+              action="whm.action_whm_scan_log"
+              sequence="10"
+              groups="whm.group_whm_manager"/>
+</odoo>
